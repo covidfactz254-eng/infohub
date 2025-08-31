@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - CovidFacts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Roboto&display=swap" rel="stylesheet">
+  <style>
+    body { display:flex;justify-content:center;align-items:center;height:100vh;background:linear-gradient(90deg,#673AB7,#512DA8);margin:0;font-family:'Roboto',sans-serif;}
+    .auth-box { background:white;padding:2rem;border-radius:12px;width:350px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.2);}
+    .auth-box h2 { color:#673AB7;margin-bottom:1rem;font-family:'Poppins'; }
+    input { width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;}
+    button { width:100%;padding:12px;background:#673AB7;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer; }
+    button:hover { background:#512DA8; }
+    .error { color:red;margin-top:0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="auth-box">
+    <h2>Admin Login 🔑</h2>
+    <input type="email" id="email" placeholder="Admin Email" required>
+    <input type="password" id="password" placeholder="Password" required>
+    <button onclick="adminLogin()">Login</button>
+    <p class="error" id="errorMsg"></p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBGejwWPaR97XR22_fKmNmYvyD6x-R2wJA",
+      authDomain: "covid19facts-1e47a.firebaseapp.com",
+      projectId: "covid19facts-1e47a",
+      storageBucket: "covid19facts-1e47a.firebasestorage.app",
+      messagingSenderId: "756862119625",
+      appId: "1:756862119625:web:3791023d1101f435952718",
+      measurementId: "G-VM2MZCCMQN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.adminLogin = function() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const errorMsg = document.getElementById("errorMsg");
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then((userCredential) => {
+          const user = userCredential.user;
+          if (email === "admin@covidfacts.com") { // Restrict to admin email
+            window.location.href = "admin-dashboard.html";
+          } else {
+            errorMsg.textContent = "Access denied: Not an admin.";
+          }
+        })
+        .catch((error) => {
+          errorMsg.textContent = error.message;
+        });
+    };
+  </script>
+</body>
+</html>

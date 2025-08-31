@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard - CovidFacts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Roboto&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { margin: 0; font-family: 'Roboto', sans-serif; background: #f4f6fa; }
+    header { background: linear-gradient(90deg, #2196F3, #00BCD4); color: white; padding: 1rem 2rem;
+             display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-family: 'Poppins', sans-serif; font-size: 1.4rem; }
+    .menu { font-size: 1.6rem; cursor: pointer; }
+    nav { position: fixed; top: 0; left: -250px; width: 250px; height: 100%; background: #222; color: white;
+          padding-top: 2rem; transition: 0.3s; z-index: 1000; }
+    nav a { display: block; padding: 1rem 2rem; color: white; text-decoration: none; border-bottom: 1px solid #333; font-size: 1.1rem; }
+    nav a:hover { background: #444; }
+    .container { padding: 2rem; animation: fadeIn 1s ease-in-out; }
+    .welcome { font-size: 1.3rem; margin-bottom: 1rem; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem; }
+    .box { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-top: 2rem; }
+    .donate-btn { background: #0070ba; color: white; padding: 12px 20px; border-radius: 10px; font-size: 1rem; text-decoration: none; display: inline-block; margin-top: 1rem; transition: 0.3s; }
+    .donate-btn:hover { background: #00457c; transform: scale(1.05); }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { padding: 12px; border: 1px solid #ddd; text-align: center; }
+    th { background: #2196F3; color: white; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    .search-bar { margin: 1rem 0; display: flex; gap: 10px; }
+    .search-bar input { padding: 8px; width: 250px; border-radius: 8px; border: 1px solid #ccc; }
+    .quick-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1rem; margin-top: 2rem; }
+    .link-card { background: white; padding: 1rem; border-radius: 12px; text-align: center; box-shadow: 0 3px 8px rgba(0,0,0,0.1); transition: 0.3s; }
+    .link-card:hover { transform: translateY(-5px); }
+    .link-card i { font-size: 1.5rem; margin-bottom: 8px; color: #2196F3; }
+    footer { background: #222; color: white; text-align: center; padding: 1.5rem; margin-top: 3rem; }
+    footer a { color: #00BCD4; margin: 0 10px; text-decoration: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CovidFacts Dashboard 🦠</h1>
+    <i class="fas fa-bars menu" onclick="toggleMenu()"></i>
+  </header>
+
+  <nav id="sideMenu">
+    <a href="dashboard.html"><i class="fas fa-home"></i> Home</a>
+    <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+    <a href="https://www.who.int/" target="_blank"><i class="fas fa-globe"></i> WHO Website 🌍</a>
+    <a href="https://www.cdc.gov/" target="_blank"><i class="fas fa-hospital"></i> CDC Info 🏥</a>
+    <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </nav>
+
+  <div class="container">
+    <h2 class="welcome">Welcome, <span id="userName"></span> 👋</h2>
+    <p>Explore Covid-19 facts, statistics, and analysis reports from 2019 & 2020.</p>
+
+    <!-- Charts -->
+    <div class="charts">
+      <canvas id="casesChart"></canvas>
+      <canvas id="deathsChart"></canvas>
+    </div>
+
+    <!-- Records Table -->
+    <div class="box">
+      <h3>Covid-19 Records 📑</h3>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search by year or notes..." onkeyup="filterTable()">
+      </div>
+      <table id="recordsTable">
+        <thead>
+          <tr>
+            <th>Year</th>
+            <th>Cases (M)</th>
+            <th>Deaths (M)</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- PayPal Subscription -->
+    <div class="box">
+      <h3>Support Us 💙</h3>
+      <p>Your donations help us maintain CovidFacts and provide insights.</p>
+      <a class="donate-btn" href="https://www.paypal.com/donate/?business=covidfactz254@gmail.com" target="_blank">
+        <i class="fab fa-paypal"></i> Donate via PayPal
+      </a>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="box">
+      <h3>Quick Links 🔗</h3>
+      <div class="quick-links">
+        <div class="link-card"><i class="fas fa-book"></i><p>Covid Research Papers</p></div>
+        <div class="link-card"><i class="fas fa-syringe"></i><p>Vaccine Info</p></div>
+        <div class="link-card"><i class="fas fa-headset"></i><p>24/7 Support</p></div>
+        <div class="link-card"><i class="fas fa-info-circle"></i><p>Covid FAQs</p></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 CovidFacts | All Rights Reserved</p>
+    <p><a href="about.html">About</a> | <a href="contact.html">Contact</a> | <a href="privacy.html">Privacy Policy</a></p>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBGejwWPaR97XR22_fKmNmYvyD6x-R2wJA",
+      authDomain: "covid19facts-1e47a.firebaseapp.com",
+      projectId: "covid19facts-1e47a",
+      storageBucket: "covid19facts-1e47a.firebasestorage.app",
+      messagingSenderId: "756862119625",
+      appId: "1:756862119625:web:3791023d1101f435952718",
+      measurementId: "G-VM2MZCCMQN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // User authentication check
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        document.getElementById("userName").textContent = user.displayName || user.email;
+        loadRecords();
+      } else {
+        window.location.href = "login.html";
+      }
+    });
+
+    // Logout
+    window.logout = function() {
+      signOut(auth).then(() => { window.location.href = "login.html"; });
+    }
+
+    // Side menu toggle
+    window.toggleMenu = function() {
+      let menu = document.getElementById("sideMenu");
+      menu.style.left = (menu.style.left === "0px") ? "-250px" : "0px";
+    }
+
+    // Load records from Firestore
+    async function loadRecords() {
+      const querySnapshot = await getDocs(collection(db, "covidRecords"));
+      let tbody = document.querySelector("#recordsTable tbody");
+      tbody.innerHTML = "";
+      querySnapshot.forEach((docSnap) => {
+        let data = docSnap.data();
+        tbody.innerHTML += `<tr>
+          <td>${data.year}</td>
+          <td>${data.cases}</td>
+          <td>${data.deaths}</td>
+          <td>${data.notes}</td>
+        </tr>`;
+      });
+    }
+
+    // Filter table
+    window.filterTable = function() {
+      let input = document.getElementById("searchInput").value.toLowerCase();
+      let rows = document.querySelectorAll("#recordsTable tbody tr");
+      rows.forEach(row => {
+        let text = row.textContent.toLowerCase();
+        row.style.display = text.includes(input) ? "" : "none";
+      });
+    }
+
+    // Charts (static sample data for now)
+    const casesCtx = document.getElementById('casesChart').getContext('2d');
+    new Chart(casesCtx, {
+      type: 'line',
+      data: { labels: ['2019', '2020'], datasets: [{ label: 'Cases (M)', data: [0.012, 80], borderColor: '#2196F3', backgroundColor: 'rgba(33, 150, 243, 0.3)', fill: true }] }
+    });
+    const deathsCtx = document.getElementById('deathsChart').getContext('2d');
+    new Chart(deathsCtx, {
+      type: 'bar',
+      data: { labels: ['2019', '2020'], datasets: [{ label: 'Deaths (M)', data: [0, 1.7], backgroundColor: '#E91E63' }] }
+    });
+  </script>
+</body>
+</html>
